@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drinking Master: Pirámide, 4to Rey & Ruleta</title>
+    <style>
+      :root {
+        --primary: #e67e22;
+        --secondary: #1a472a;
+        --dark: #0f2b1a;
+        --text: #ecf0f1;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: var(--secondary);
+        color: var(--text);
+        text-align: center;
+        margin: 0;
+        padding: 10px;
+      }
+      .screen {
+        display: none;
+        padding: 20px;
+        animation: fadeIn 0.4s;
+      }
+      .active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Contenedores de Configuración */
+      .config-box {
+        background: rgba(0, 0, 0, 0.7);
+        padding: 20px;
+        border-radius: 15px;
+        display: inline-block;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      }
+      .list-container {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 10px;
+        border-radius: 10px;
+        max-height: 250px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+        text-align: left;
+      }
+      .item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 5px 0;
+      }
+      input[type="text"] {
+        border: none;
+        padding: 8px;
+        border-radius: 4px;
+        width: 80%;
+        font-size: 0.9em;
+      }
+
+      /* Botones */
+      .btn {
+        background: var(--primary);
+        border: none;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin: 5px;
+        transition: 0.2s;
+      }
+      .btn:hover {
+        background: #d35400;
+        transform: scale(1.02);
+      }
+      .btn-red {
+        background: #c0392b;
+      }
+      .btn-purple {
+        background: #8e44ad;
+      }
+      .btn-green {
+        background: #27ae60;
+      }
+      .btn-small {
+        padding: 4px 8px;
+        font-size: 0.75em;
+      }
+      .roulette-btn {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        font-size: 2em;
+        background: linear-gradient(135deg, #e67e22, #d35400);
+        border: 5px solid white;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        cursor: pointer;
+        transition: transform 0.1s;
+      }
+      .roulette-btn:hover {
+        transform: scale(1.05);
+      }
+      .roulette-btn:active {
+        transform: scale(0.95);
+      }
+      .spinning {
+        animation: spin 0.5s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .challenge-card {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 20px;
+        border-radius: 15px;
+        margin: 15px auto;
+        max-width: 400px;
+        border: 2px solid var(--primary);
+      }
+      .history-panel {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px auto;
+        max-width: 500px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        margin: 5px 0;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        border-left: 3px solid var(--primary);
+      }
+      .history-card {
+        font-size: 1.3em;
+        font-weight: bold;
+        min-width: 50px;
+      }
+      .history-player {
+        color: #aaa;
+        font-size: 0.9em;
+      }
+      .history-king {
+        border-left-color: gold;
+        background: rgba(255, 215, 0, 0.1);
+      }
+
+      /* Juego */
+      .pyramid {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .row {
+        display: flex;
+        justify-content: center;
+      }
+      .card {
+        width: 45px;
+        height: 65px;
+        border: 1px solid #fff;
+        border-radius: 6px;
+        margin: 3px;
+        background: #2c3e50;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+      .card.flipped {
+        background: white;
+        color: black;
+      }
+      .deck-king {
+        width: 140px;
+        height: 200px;
+        margin: 20px auto;
+        font-size: 3em;
+        border: 4px solid #fff;
+        border-radius: 15px;
+        background: #2c3e50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .players-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .p-box {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .p-card {
+        width: 32px;
+        height: 45px;
+        background: white;
+        color: black;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8em;
+        cursor: pointer;
+        margin: 2px;
+        font-weight: bold;
+      }
+
+      /* Popups */
+      #modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-content {
+        background: white;
+        color: #333;
+        padding: 25px;
+        border-radius: 20px;
+        width: 85%;
+        max-width: 400px;
+      }
+      .turn-tag {
+        background: #f0f0f0;
+        padding: 8px;
+        border-radius: 5px;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+        border-left: 5px solid var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PANTALLA CONFIGURACIÓN -->
+    <div id="screen-config" class="screen active">
+      <h1>🍻 Drinking Master</h1>
+
+      <div class="config-box">
+        <h4>1. Participantes</h4>
+        <div id="p-list" class="list-container"></div>
+        <button class="btn btn-small" onclick="addP()">+ Añadir Persona</button>
+
+        <h4 style="margin-top: 20px">2. Tareas del 4to Rey</h4>
+        <div id="r-list" class="list-container"></div>
+        <button class="btn btn-small btn-purple" onclick="addR()">
+          + Añadir Tarea
+        </button>
+
+        <hr style="opacity: 0.2; margin: 20px 0" />
+        <button class="btn" onclick="start('PIRAMIDE')">
+          🔺 JUGAR PIRÁMIDE
+        </button>
+        <button class="btn" onclick="start('REY')">👑 JUGAR 4TO REY</button>
+        <button class="btn btn-green" onclick="start('RULETA')">
+          🎯 RULETA PICANTE
+        </button>
+      </div>
+    </div>
+
+    <!-- PANTALLA JUEGO -->
+    <div id="screen-game" class="screen">
+      <h2 id="title"></h2>
+      <div id="main-area"></div>
+      <div id="players-area" class="players-grid"></div>
+      <button class="btn btn-red" onclick="exit()">SALIR AL MENÚ</button>
+    </div>
+
+    <!-- MODAL PLOP -->
+    <div id="modal">
+      <div class="modal-content">
+        <div id="turn-info" class="turn-tag" style="display: none"></div>
+        <h2 id="m-title" style="margin: 0">¡PLOP!</h2>
+        <div
+          id="m-card"
+          style="font-size: 3.5em; font-weight: bold; margin: 10px"
+        ></div>
+        <div
+          id="m-task"
+          style="font-size: 1.1em; color: #444; margin-bottom: 15px"
+        ></div>
+        <div
+          id="innovate-box"
+          style="display: none; border-top: 1px solid #eee; padding-top: 10px"
+        >
+          <button class="btn btn-purple btn-small" onclick="getIdea()">
+            💡 Cambiar Tarea
+          </button>
+        </div>
+        <button class="btn" onclick="closeM()">ACEPTAR</button>
+      </div>
+    </div>
+
+    <script>
+      const suits = ["♥", "♦", "♣", "♠"],
+        vals = [
+          "A",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K",
+        ];
+      let participants = [
+        "Paulita",
+        "Tepin",
+        "Wisbly",
+        "Juanito",
+        "Walalan",
+        "Sando",
+        "Giselle",
+        "Carla",
+      ];
+
+      // 30+ TAREAS PARA EL 4TO REY
+      let tasks = [
+        "Todos los hombres toman 2 tragos.",
+        "Contar una historia palabra a palabra entre todos; el que se trabe bebe.",
+        "Duelo de miradas con el de al frente; el primero en parpadear bebe.",
+        "Menciona 5 marcas de cerveza en 5 segundos o bebes.",
+        "Todos los que tengan el celular en la mano o mesa beben.",
+        "El jugador de la derecha te sirve un trago a su gusto.",
+        "Imita a un animal; el primero en adivinar reparte un trago.",
+        "Prohibido decir 'SÍ' o 'NO' hasta que salga el próximo As.",
+        "Bailar sin música por 10 segundos o beber.",
+        "Confiesa quién es el más 'tomador' del grupo o bebes doble.",
+        "Piedra, papel o tijera con el de la izquierda; el que pierde bebe.",
+        "Nombra a 3 ex-parejas de los presentes o bebe fondo blanco.",
+        "Estatua: El último en quedarse quieto bebe.",
+        "Cantar el coro de una canción de reggaetón vieja.",
+        "Hacer 5 flexiones o 10 saltos ahora mismo.",
+        "Todas las mujeres beben 3 tragos.",
+        "Di un trabalenguas sin equivocarte o bebe doble.",
+        "El más joven del grupo bebe y reparte 2 tragos.",
+        "Cambio de asientos: Todos se mueven y el último en sentarse bebe.",
+        "Cuenta un secreto vergonzoso o bebe 4 tragos.",
+        "Nombra 10 países en 15 segundos o bebe.",
+        "Todos los que usen lentes beben.",
+        "Haz un cumplido a cada jugador o bebe por cada uno que omitas.",
+        "Los que tengan pareja beben, los solteros reparten.",
+        "Canta una canción romántica por 20 segundos o bebe fondo blanco.",
+        "Desafío de planchas: Aguanta 15 segundos o bebe.",
+        "El jugador a tu izquierda decide cuántos tragos bebes (máx 5).",
+        "Di 'supercalifragilisticoespialidoso' 3 veces seguidas o bebe.",
+        "Prohibido cruzar brazos o piernas por 2 rondas; si lo haces, bebes.",
+        "Todos los que llegaron tarde hoy beben doble.",
+        "Imita al jugador de tu derecha, si se ríe ambos beben.",
+        "Cuenta un chiste; si nadie se ríe, bebes tú.",
+        "Intercambia una prenda con otro jugador hasta el final del juego.",
+        "Habla en acento extranjero hasta tu próximo turno o bebe cada vez que olvides.",
+        "El más alto y el más bajo del grupo beben juntos.",
+        "Verdad o reto: Elige uno, si te niegas bebes doble.",
+        "Toma con la mano no dominante el resto del juego o bebe cada error.",
+        "Nombra 5 capitales de países en 10 segundos o bebe.",
+        "Todos los que tengan tatuajes beben.",
+        "Haz 10 sentadillas o bebe 3 tragos.",
+        "El de más edad reparte 3 tragos como quiera.",
+        "Cuenta hasta 10 en otro idioma o bebe.",
+        "Todos los zurdos beben.",
+        "Dramatiza una película famosa; si nadie adivina en 20 seg, bebes.",
+        "Prohibido decir nombres propios por 2 turnos; cada error = 1 trago.",
+      ];
+
+      // DESAFÍOS PARA RULETA PICANTE (60+ desafíos dinámicos)
+      let rouletteChallenges = [
+        { type: "TODOS", text: "Todos beben 2 tragos" },
+        {
+          type: "DUELO",
+          text: "Duelo de rap: 2 jugadores improvisan, el grupo vota quién bebe",
+        },
+        {
+          type: "PERSONAL",
+          text: "Cuenta tu peor cita. Si no convences, bebes doble",
+        },
+        {
+          type: "GRUPO",
+          text: "Ronda de aplausos: El último en aplaudir bebe",
+        },
+        { type: "RETO", text: "Haz 15 abdominales o bebe 4 tragos" },
+        { type: "TODOS", text: "Los que tengan más de 3 apps de citas beben" },
+        { type: "PERSONAL", text: "Llama a tu ex (simulado) o bebe 3 tragos" },
+        {
+          type: "DUELO",
+          text: "Batalla de miradas: 2 jugadores se miran sin reír, el primero en reír bebe",
+        },
+        { type: "GRUPO", text: "Simón dice: El que se equivoque bebe" },
+        { type: "RETO", text: "Baila twerking por 15 segundos o bebe" },
+        {
+          type: "TODOS",
+          text: "Los solteros beben, los comprometidos reparten",
+        },
+        {
+          type: "PERSONAL",
+          text: "Confiesa un crush secreto del grupo o bebe fondo blanco",
+        },
+        {
+          type: "DUELO",
+          text: "Piedra, papel, tijera al mejor de 3. El perdedor bebe doble",
+        },
+        {
+          type: "GRUPO",
+          text: "Cadena de palabras: Categoría 'Bebidas'. El que repita bebe",
+        },
+        {
+          type: "RETO",
+          text: "Habla como robot hasta tu próximo turno o bebe cada error",
+        },
+        { type: "TODOS", text: "Los que traigan algo rojo encima beben" },
+        {
+          type: "PERSONAL",
+          text: "Muestra tu última foto de galería o bebe 2 tragos",
+        },
+        {
+          type: "DUELO",
+          text: "Competencia de flexiones: El que haga menos bebe",
+        },
+        {
+          type: "GRUPO",
+          text: "Teléfono descompuesto: El mensaje final más absurdo gana, el resto bebe",
+        },
+        { type: "RETO", text: "Canta una canción de Disney o bebe 3 tragos" },
+        { type: "TODOS", text: "Los menores de 25 beben" },
+        {
+          type: "PERSONAL",
+          text: "Lee tu último mensaje de WhatsApp en voz alta o bebe",
+        },
+        {
+          type: "DUELO",
+          text: "Adivina la canción: Uno tararea, el otro adivina. Si falla, ambos beben",
+        },
+        { type: "GRUPO", text: "Estatuas: El último en quedarse quieto bebe" },
+        {
+          type: "RETO",
+          text: "Imita a 3 personas del grupo. Si no adivinan, bebes",
+        },
+        { type: "TODOS", text: "Los que hayan besado a alguien hoy beben" },
+        {
+          type: "PERSONAL",
+          text: "Verdad: ¿Cuál es tu mayor vergüenza? Si no respondes, 5 tragos",
+        },
+        { type: "DUELO", text: "Cara o cruz: Si pierdes, bebes doble" },
+        {
+          type: "GRUPO",
+          text: "Ronda de piropos: Dale uno a cada jugador o bebe por omisión",
+        },
+        { type: "RETO", text: "Plancha por 20 segundos o bebe 4 tragos" },
+        {
+          type: "TODOS",
+          text: "Intercambien asientos. El último en sentarse bebe",
+        },
+        { type: "PERSONAL", text: "Nombra 3 defectos tuyos o bebe" },
+        {
+          type: "DUELO",
+          text: "Quién aguanta más sin reírse viendo TikToks (30 seg)",
+        },
+        {
+          type: "GRUPO",
+          text: "El más borracho del grupo bebe y reparte 3 tragos",
+        },
+        { type: "RETO", text: "Haz tu mejor imitación de un famoso" },
+        { type: "TODOS", text: "Los que tengan iPhone beben" },
+        {
+          type: "PERSONAL",
+          text: "Cuenta un secreto de alguien del grupo (con permiso) o bebe",
+        },
+        {
+          type: "DUELO",
+          text: "Competencia de trabalenguas: El que falle primero bebe",
+        },
+        {
+          type: "GRUPO",
+          text: "Votación: ¿Quién es más probable que...? El ganador bebe",
+        },
+        { type: "RETO", text: "Beatbox por 10 segundos o bebe" },
+        { type: "TODOS", text: "Los que tengan tatuajes beben" },
+        {
+          type: "PERSONAL",
+          text: "Di el nombre completo de tu primer amor o bebe",
+        },
+        { type: "DUELO", text: "Pulseada: El perdedor bebe 3 tragos" },
+        {
+          type: "GRUPO",
+          text: "Juego de las sillas (versión sentados): El que quede sin pareja bebe",
+        },
+        { type: "RETO", text: "Haz el moonwalk o bebe" },
+        { type: "TODOS", text: "Los que hayan llegado en Uber/taxi beben" },
+        { type: "PERSONAL", text: "Cuenta tu anécdota más loca de borrachera" },
+        {
+          type: "DUELO",
+          text: "Quién puede aguantar la respiración más tiempo (máx 30 seg)",
+        },
+        {
+          type: "GRUPO",
+          text: "Nombra algo que nunca has hecho. Los que sí lo hayan hecho, beben",
+        },
+        { type: "RETO", text: "Haz 10 burpees o bebe 5 tragos" },
+        { type: "TODOS", text: "COMODÍN: Reparte 5 tragos como quieras" },
+        {
+          type: "PERSONAL",
+          text: "Confiesa: ¿Con quién del grupo saldrías? Si no respondes, bebes",
+        },
+        {
+          type: "DUELO",
+          text: "Batalla de cumplidos: El primero que se quede sin ideas bebe",
+        },
+        {
+          type: "GRUPO",
+          text: "Todos cierran los ojos. El anfitrión señala quién bebe",
+        },
+        { type: "RETO", text: "Habla en verso/rima por 30 segundos o bebe" },
+        { type: "TODOS", text: "Los que tengan hermanos beben" },
+        {
+          type: "PERSONAL",
+          text: "Muestra tu búsqueda de YouTube más reciente o bebe",
+        },
+        { type: "DUELO", text: "Pares o nones: El que pierda bebe" },
+        {
+          type: "GRUPO",
+          text: "Cambio de ropa: Intercambia una prenda con alguien",
+        },
+        {
+          type: "RETO",
+          text: "Haz la pose de yoga más difícil que sepas por 10 seg",
+        },
+        { type: "TODOS", text: "BOMBA: Todos beben fondo blanco" },
+        { type: "PERSONAL", text: "Di tu mayor miedo irracional o bebe" },
+        {
+          type: "DUELO",
+          text: "Competencia de chistes: El grupo vota. El perdedor bebe",
+        },
+        {
+          type: "GRUPO",
+          text: "Ruleta de besos en mejilla: Gira botella, donde pare das beso o bebes",
+        },
+      ];
+
+      let deckP = [],
+        deckJ = [],
+        pState = {},
+        kCount = 0,
+        turnIdx = 0,
+        rouletteIdx = 0,
+        cardHistory = [];
+
+      function render() {
+        const pl = document.getElementById("p-list");
+        pl.innerHTML = "";
+        participants.forEach((p, i) => {
+          const div = document.createElement("div");
+          div.className = "item-row";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = p;
+          inp.onchange = function () {
+            participants[i] = this.value;
+          };
+          const btn = document.createElement("button");
+          btn.className = "btn btn-red btn-small";
+          btn.textContent = "✖";
+          btn.onclick = function () {
+            participants.splice(i, 1);
+            render();
+          };
+          div.appendChild(inp);
+          div.appendChild(btn);
+          pl.appendChild(div);
+        });
+
+        const rl = document.getElementById("r-list");
+        rl.innerHTML = "";
+        tasks.forEach((r, i) => {
+          const div = document.createElement("div");
+          div.className = "item-row";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = r;
+          inp.onchange = function () {
+            tasks[i] = this.value;
+          };
+          const btn = document.createElement("button");
+          btn.className = "btn btn-red btn-small";
+          btn.textContent = "✖";
+          btn.onclick = function () {
+            tasks.splice(i, 1);
+            render();
+          };
+          div.appendChild(inp);
+          div.appendChild(btn);
+          rl.appendChild(div);
+        });
+      }
+      function addP() {
+        participants.push("Nuevo");
+        render();
+      }
+      function addR() {
+        tasks.push("Nueva Tarea...");
+        render();
+      }
+
+      function getDeck() {
+        let d = [];
+        suits.forEach((s) =>
+          vals.forEach((v) =>
+            d.push({ v, s, c: s === "♥" || s === "♦" ? "#e74c3c" : "#2c3e50" }),
+          ),
+        );
+        return d.sort(() => Math.random() - 0.5);
+      }
+
+      function start(mode) {
+        deckP = getDeck();
+        deckJ = getDeck();
+        pState = {};
+        kCount = 0;
+        turnIdx = 0;
+        cardHistory = [];
+        document.getElementById("screen-config").classList.remove("active");
+        document.getElementById("screen-game").classList.add("active");
+        const main = document.getElementById("main-area");
+        const players = document.getElementById("players-area");
+        main.innerHTML = "";
+        players.innerHTML = "";
+
+        if (mode === "RULETA") {
+          document.getElementById("title").innerText = "🎯 Ruleta Picante";
+          rouletteIdx = 0;
+          main.innerHTML = `
+            <div style="margin: 20px 0;">
+              <button class="roulette-btn" id="roulette-spin" onclick="spinRoulette()">
+                🎯<br>GIRAR
+              </button>
+            </div>
+            <div id="roulette-result" class="challenge-card" style="display:none;">
+              <div style="font-size: 1.2em; color: var(--primary); font-weight: bold; margin-bottom: 10px;" id="challenge-type"></div>
+              <div style="font-size: 1.5em; margin: 15px 0;" id="challenge-text"></div>
+              <div style="color: #aaa; font-size: 0.9em; margin-top: 10px;" id="challenge-player"></div>
+            </div>
+          `;
+          return;
+        }
+
+        document.getElementById("title").innerText =
+          mode === "PIRAMIDE" ? "🔺 La Pirámide" : "👑 Cuarto Rey";
+
+        if (mode === "PIRAMIDE") {
+          for (let i = 1; i <= 5; i++) {
+            const row = document.createElement("div");
+            row.className = "row";
+            for (let j = 0; j < 6 - i; j++) {
+              const c = document.createElement("div");
+              c.className = "card";
+              c.innerText = "?";
+              c.onclick = () => {
+                const d = deckP.pop();
+                c.innerText = `${d.v}${d.s}`;
+                c.style.color = d.c;
+                let hits = [];
+                for (let p in pState) if (pState[p].includes(d.v)) hits.push(p);
+                if (hits.length > 0)
+                  openM(
+                    "¡PLOP!",
+                    `${d.v}${d.s}`,
+                    `Coincidencia:<br><strong>${hits.join(", ")}</strong>`,
+                    d.c,
+                    false,
+                    "",
+                  );
+              };
+              row.appendChild(c);
+            }
+            main.appendChild(row);
+          }
+          participants.forEach((n) => {
+            pState[n] = [];
+            const box = document.createElement("div");
+            box.className = "p-box";
+            box.innerHTML = `<strong>${n}</strong><div id="pc-${n}"></div>`;
+            players.appendChild(box);
+            for (let k = 0; k < 3; k++) addPCard(n);
+          });
+        } else {
+          main.innerHTML = `
+            <div class="deck-king" id="k-deck" onclick="drawK()">?</div>
+            <p>Toca para sacar tarea</p>
+            <div class="history-panel">
+              <h4 style="margin: 0 0 10px 0; color: var(--primary);">📋 Historial</h4>
+              <div id="card-history"></div>
+            </div>
+          `;
+        }
+      }
+
+      function addPCard(n) {
+        const card = deckJ.pop();
+        pState[n].push(card.v);
+        const d = document.createElement("div");
+        d.className = "p-card";
+        d.style.color = card.c;
+        d.innerText = `${card.v}${card.s}`;
+        d.onclick = () => {
+          pState[n] = pState[n].filter((v) => v !== card.v);
+          d.remove();
+          addPCard(n);
+        };
+        document.getElementById(`pc-${n}`).appendChild(d);
+      }
+
+      function drawK() {
+        const c = deckP.pop();
+        document.getElementById("k-deck").innerText = `${c.v}${c.s}`;
+        document.getElementById("k-deck").style.color = c.c;
+        if (c.v === "K") kCount++;
+        const p =
+            participants[
+              (turnIdx + participants.length - 1) % participants.length
+            ],
+          cur = participants[turnIdx],
+          n = participants[(turnIdx + 1) % participants.length];
+
+        // Agregar al historial
+        cardHistory.unshift({
+          card: `${c.v}${c.s}`,
+          player: cur,
+          color: c.c,
+          isKing: c.v === "K",
+        });
+        updateHistory();
+
+        const turnMsg = `Anterior: ${p} | 🎯 <strong>${cur}</strong> | Sig: ${n}`;
+        const randomTask = tasks[Math.floor(Math.random() * tasks.length)];
+        openM(
+          `Carta ${c.v}`,
+          `${c.v}${c.s}`,
+          (c.v === "K" ? `👑 REY ${kCount}/4<br>` : "") +
+            "Tarea: " +
+            randomTask,
+          c.c,
+          true,
+          turnMsg,
+        );
+        turnIdx = (turnIdx + 1) % participants.length;
+      }
+
+      function updateHistory() {
+        const historyDiv = document.getElementById("card-history");
+        if (!historyDiv) return;
+
+        historyDiv.innerHTML = cardHistory
+          .map(
+            (item) => `
+          <div class="history-item ${item.isKing ? "history-king" : ""}">
+            <span class="history-card" style="color: ${item.color};">${item.card}</span>
+            <span class="history-player">${item.player}${item.isKing ? " 👑" : ""}</span>
+          </div>
+        `,
+          )
+          .join("");
+
+        if (cardHistory.length === 0) {
+          historyDiv.innerHTML =
+            '<div style="text-align: center; color: #666; padding: 20px;">Aún no se han sacado cartas</div>';
+        }
+      }
+
+      function openM(t, c, task, color, idea, turn) {
+        document.getElementById("m-title").innerText = t;
+        document.getElementById("m-card").innerText = c;
+        document.getElementById("m-card").style.color = color;
+        document.getElementById("m-task").innerHTML = task;
+        const tInfo = document.getElementById("turn-info");
+        if (turn) {
+          tInfo.innerHTML = turn;
+          tInfo.style.display = "block";
+        } else {
+          tInfo.style.display = "none";
+        }
+        document.getElementById("innovate-box").style.display = idea
+          ? "block"
+          : "none";
+        document.getElementById("modal").style.display = "flex";
+      }
+
+      function getIdea() {
+        const newTask = tasks[Math.floor(Math.random() * tasks.length)];
+        document.getElementById("m-task").innerHTML = "Nueva Tarea: " + newTask;
+      }
+
+      function closeM() {
+        document.getElementById("modal").style.display = "none";
+      }
+      function exit() {
+        document.getElementById("screen-game").classList.remove("active");
+        document.getElementById("screen-config").classList.add("active");
+      }
+
+      function spinRoulette() {
+        const btn = document.getElementById("roulette-spin");
+        const resultDiv = document.getElementById("roulette-result");
+
+        // Animación de giro
+        btn.classList.add("spinning");
+        btn.disabled = true;
+
+        setTimeout(() => {
+          btn.classList.remove("spinning");
+          btn.disabled = false;
+
+          // Seleccionar desafío aleatorio
+          const challenge =
+            rouletteChallenges[
+              Math.floor(Math.random() * rouletteChallenges.length)
+            ];
+
+          // Asignar jugador al azar para desafíos personales
+          const currentPlayer = participants[rouletteIdx % participants.length];
+          rouletteIdx++;
+
+          // Mostrar resultado
+          document.getElementById("challenge-type").innerText =
+            `🎲 ${challenge.type}`;
+          document.getElementById("challenge-text").innerText = challenge.text;
+
+          if (challenge.type === "PERSONAL" || challenge.type === "RETO") {
+            document.getElementById("challenge-player").innerText =
+              `👤 Turno de: ${currentPlayer}`;
+          } else if (challenge.type === "DUELO") {
+            const player1 =
+              participants[Math.floor(Math.random() * participants.length)];
+            let player2 =
+              participants[Math.floor(Math.random() * participants.length)];
+            while (player2 === player1 && participants.length > 1) {
+              player2 =
+                participants[Math.floor(Math.random() * participants.length)];
+            }
+            document.getElementById("challenge-player").innerText =
+              `⚔️ ${player1} VS ${player2}`;
+          } else {
+            document.getElementById("challenge-player").innerText = "";
+          }
+
+          resultDiv.style.display = "block";
+
+          // Scroll suave al resultado
+          resultDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 1000);
+      }
+
+      render();
+    </script>
+  </body>
+</html>
